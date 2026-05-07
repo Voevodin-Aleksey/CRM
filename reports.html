@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Отчеты и аналитика</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <div class="sidebar" id="sidebar">
+        <a href="index.html" class="logo-link">
+            <img src="Логотип.png" alt="CRM System" class="logo-img">
+            <span class="logo-text">CRM-система</span>
+        </a>
+        <nav class="nav-menu">
+            <a href="clients.html" class="nav-item">
+                <span class="nav-text">Клиенты</span>
+            </a>
+            <a href="client-card.html" class="nav-item">
+                <span class="nav-text">Карточка клиента</span>
+            </a>
+            <a href="tasks.html" class="nav-item">
+                <span class="nav-text">Задачи</span>
+            </a>
+            <a href="reports.html" class="nav-item active">
+                <span class="nav-text">Отчеты</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <span class="nav-text">Профиль</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 class="page-title">Отчеты и аналитика</h1>
+            <div class="header-right">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar" id="userAvatar">А</div>
+                    <div>
+                        <div class="user-name" id="userName">Загрузка...</div>
+                        <div class="user-role" id="userRole">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПЕРИОД -->
+        <div class="period-panel">
+            <div class="period-buttons">
+                <button class="btn-secondary period-btn" data-period="day">День</button>
+                <button class="btn-secondary period-btn" data-period="week">Неделя</button>
+                <button class="btn-primary period-btn" data-period="month">Месяц</button>
+                <button class="btn-secondary period-btn" data-period="quarter">Квартал</button>
+            </div>
+            <div class="custom-period">
+                <input type="date" id="dateFrom" class="filter-input date-filter" value="2026-01-01">
+                <span>-</span>
+                <input type="date" id="dateTo" class="filter-input date-filter" value="2026-04-30">
+                <button class="btn-secondary" id="applyPeriodBtn">Применить</button>
+            </div>
+        </div>
+
+        <!-- ГРАФИКИ -->
+        <div class="reports-grid">
+            <div class="report-card">
+                <h3>Динамика продаж</h3>
+                <div class="chart-container">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="report-card">
+                <h3>Воронка продаж</h3>
+                <div class="chart-container">
+                    <canvas id="funnelChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <div class="report-card">
+                <h3>Распределение выручки по менеджерам</h3>
+                <div class="chart-container">
+                    <canvas id="managerChart"></canvas>
+                </div>
+            </div>
+            <div class="report-card">
+                <h3>Рейтинг менеджеров по выручке</h3>
+                <div class="manager-rating" id="managerRating">
+                    <div class="rating-item">
+                        <div class="rating-name">Загрузка...</div>
+                        <div class="rating-bar"><div class="rating-fill" style="width: 0%">0</div></div>
+                        <div class="rating-value">0 ₽</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <div class="report-card">
+                <h3>Топ клиентов по сумме сделок</h3>
+                <table class="clients-table">
+                    <thead>
+                        <tr><th>Клиент</th><th>Сумма</th><th>Доля</th></tr>
+                    </thead>
+                    <tbody id="topClientsTable">
+                        <tr><td colspan="3">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="report-card">
+                <h3>Отчет по конверсии</h3>
+                <div class="conversion-stats" id="conversionStats">
+                    <div class="conversion-item">
+                        <span>Загрузка...</span>
+                        <span>-</span>
+                        <div class="stage-bar"><div class="stage-fill" style="width: 0%">0%</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СОХРАНЕНИЕ ШАБЛОНА -->
+        <div class="template-save">
+            <input type="text" id="templateName" class="template-input" placeholder="Введите название шаблона">
+            <button class="btn-primary" id="saveTemplateBtn">Сохранить как шаблон</button>
+        </div>
+
+        <div class="footer">
+            <p>CRM System v2.0 | Все права защищены © 2026</p>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЫЕ ОКНА -->
+    <div class="modal" id="dealModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавление сделки</h3>
+                <button class="modal-close" id="closeDealModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название сделки</label>
+                    <input type="text" id="dealName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label>Клиент</label>
+                    <select id="dealClient" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>Сумма сделки (₽)</label>
+                    <input type="number" id="dealAmount" class="form-input" placeholder="Введите сумму">
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="dealStatus" class="form-input">
+                        <option value="Новая">Новая</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Переговоры">Переговоры</option>
+                        <option value="Успешно">Успешно</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelDealModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveDealModalBtn">Создать сделку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Создание задачи</h3>
+                <button class="modal-close" id="closeTaskModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название задачи</label>
+                    <input type="text" id="taskName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="modal-row">
+                    <div class="form-group">
+                        <label>Клиент</label>
+                        <select id="taskClient" class="form-input"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Исполнитель</label>
+                        <select id="taskAssignee" class="form-input"></select>
+                    </div>
+                </div>
+                <div class="modal-row">
+                    <div class="form-group">
+                        <label>Срок выполнения</label>
+                        <input type="date" id="taskDate" class="form-input date-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Приоритет</label>
+                        <select id="taskPriority" class="form-input">
+                            <option value="high">Высокий</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="low">Низкий</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelTaskModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveTaskModalBtn">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавление клиента</h3>
+                <button class="modal-close" id="closeClientModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название компании</label>
+                    <input type="text" id="clientName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="clientPhone" class="form-input" placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="clientEmail" class="form-input" placeholder="Email">
+                </div>
+                <div class="form-group">
+                    <label>Ответственный менеджер</label>
+                    <select id="clientManager" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="clientStatusSelect" class="form-input">
+                        <option value="active">Активный</option>
+                        <option value="working">В работе</option>
+                        <option value="inactive">Неактивный</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelClientModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveClientModalBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавление пользователя</h3>
+                <button class="modal-close" id="closeUserModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>ФИО пользователя</label>
+                    <input type="text" id="userFullName" class="form-input" placeholder="Введите ФИО">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" class="form-input" placeholder="Введите email">
+                </div>
+                <div class="form-group">
+                    <label>Роль</label>
+                    <select id="userRole" class="form-input">
+                        <option value="admin">Руководитель</option>
+                        <option value="manager">Менеджер</option>
+                        <option value="employee">Сотрудник</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelUserModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveUserModalBtn">Добавить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="chart.js"></script>
+    <script>
+        // Кнопки периода
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.period-btn').forEach(b => {
+                    b.classList.remove('btn-primary');
+                    b.classList.add('btn-secondary');
+                });
+                this.classList.remove('btn-secondary');
+                this.classList.add('btn-primary');
+                
+                const period = this.getAttribute('data-period');
+                const today = new Date();
+                let fromDate, toDate;
+                
+                if (period === 'day') {
+                    fromDate = today.toISOString().split('T')[0];
+                    toDate = today.toISOString().split('T')[0];
+                } else if (period === 'week') {
+                    const weekAgo = new Date(today);
+                    weekAgo.setDate(today.getDate() - 7);
+                    fromDate = weekAgo.toISOString().split('T')[0];
+                    toDate = today.toISOString().split('T')[0];
+                } else if (period === 'month') {
+                    fromDate = '2026-01-01';
+                    toDate = '2026-04-30';
+                } else if (period === 'quarter') {
+                    fromDate = '2026-01-01';
+                    toDate = '2026-03-31';
+                }
+                
+                if (fromDate && toDate) {
+                    document.getElementById('dateFrom').value = fromDate;
+                    document.getElementById('dateTo').value = toDate;
+                    if (typeof showNotification === 'function') {
+                        showNotification('Период', 'Выбран период: ' + this.textContent, 'info', 1500);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Управление задачами</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <div class="sidebar" id="sidebar">
+        <a href="index.html" class="logo-link">
+            <img src="Логотип.png" alt="CRM System" class="logo-img">
+            <span class="logo-text">CRM-система</span>
+        </a>
+        <nav class="nav-menu">
+            <a href="clients.html" class="nav-item">
+                <span class="nav-text">Клиенты</span>
+            </a>
+            <a href="client-card.html" class="nav-item">
+                <span class="nav-text">Карточка клиента</span>
+            </a>
+            <a href="tasks.html" class="nav-item active">
+                <span class="nav-text">Задачи</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <span class="nav-text">Отчеты</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <span class="nav-text">Профиль</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 class="page-title">Управление задачами</h1>
+            <div class="header-right">
+                <button class="btn-primary" id="createTaskBtn">+ Создать задачу</button>
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar" id="userAvatar">А</div>
+                    <div>
+                        <div class="user-name" id="userName">Загрузка...</div>
+                        <div class="user-role" id="userRole">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ФИЛЬТРЫ -->
+        <div class="filters-section">
+            <div class="filters-row">
+                <select id="statusFilterTasks" class="filter-select">
+                    <option value="all">Все статусы</option>
+                    <option value="pending">В работе</option>
+                    <option value="completed">Выполненные</option>
+                </select>
+                <select id="priorityFilter" class="filter-select">
+                    <option value="all">Все приоритеты</option>
+                    <option value="high">Высокий</option>
+                    <option value="medium">Средний</option>
+                    <option value="low">Низкий</option>
+                </select>
+                <select id="assigneeFilter" class="filter-select">
+                    <option value="all">Все исполнители</option>
+                </select>
+                <input type="date" id="dateFilter" class="filter-input date-filter" placeholder="Срок до">
+            </div>
+        </div>
+
+        <!-- ТАБЛИЦА ЗАДАЧ -->
+        <div class="clients-table-wrapper">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Клиент</th>
+                        <th>Исполнитель</th>
+                        <th>Срок</th>
+                        <th>Приоритет</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="tasksTableBody">
+                    <!-- Данные загружаются через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>CRM System v2.0 | Все права защищены © 2026</p>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ЗАДАЧИ -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Создание задачи</h3>
+                <button class="modal-close" id="closeTaskModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название задачи *</label>
+                    <input type="text" id="taskName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="modal-row">
+                    <div class="form-group">
+                        <label>Клиент</label>
+                        <select id="taskClient" class="form-input">
+                            <option value="Без клиента">Без клиента</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Исполнитель</label>
+                        <select id="taskAssignee" class="form-input"></select>
+                    </div>
+                </div>
+                <div class="modal-row">
+                    <div class="form-group">
+                        <label>Срок выполнения</label>
+                        <input type="date" id="taskDate" class="form-input date-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Приоритет</label>
+                        <select id="taskPriority" class="form-input">
+                            <option value="high">Высокий</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="low">Низкий</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelTaskModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveTaskModalBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО СДЕЛКИ -->
+    <div class="modal" id="dealModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавление сделки</h3>
+                <button class="modal-close" id="closeDealModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название сделки *</label>
+                    <input type="text" id="dealName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label>Клиент</label>
+                    <select id="dealClient" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>Сумма сделки (₽)</label>
+                    <input type="number" id="dealAmount" class="form-input" placeholder="Введите сумму">
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="dealStatus" class="form-input">
+                        <option value="Новая">Новая</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Переговоры">Переговоры</option>
+                        <option value="Успешно">Успешно</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelDealModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveDealModalBtn">Создать сделку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО КЛИЕНТА -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="clientModalTitle">Добавление клиента</h3>
+                <button class="modal-close" id="closeClientModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название компании *</label>
+                    <input type="text" id="clientName" class="form-input" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="clientPhoneInput" class="form-input" placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="clientEmailInput" class="form-input" placeholder="Email">
+                </div>
+                <div class="form-group">
+                    <label>Ответственный менеджер</label>
+                    <select id="clientManagerSelect" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="clientStatusSelect" class="form-input">
+                        <option value="active">Активный</option>
+                        <option value="working">В работе</option>
+                        <option value="inactive">Неактивный</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-secondary" id="cancelClientModalBtn">Отмена</button>
+                    <button class="btn-primary" id="saveClientModalBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
